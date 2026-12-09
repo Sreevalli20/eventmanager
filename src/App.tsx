@@ -53,7 +53,40 @@ function T({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+const CHUNK_RELOAD_KEY = 'eventflow-chunk-reload';
+
 export function App() {
+  // Vite emits `vite:preloadError` when a lazy chunk fails to load — typically
+  // because a newer deployment replaced the hashed assets. Reload once to pick
+  // up the fresh index.html; the session flag prevents reload loops.
+  useEffect(() => {
+    const onPreloadError = () => {
+      try {
+        if (!window.sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+          window.sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
+          window.location.reload();
+        }
+      } catch {
+        window.location.reload();
+      }
+    };
+    window.addEventListener('vite:preloadError', onPreloadError);
+    return () => window.removeEventListener('vite:preloadError', onPreloadError);
+  }, []);
+
+  // Clear the guard once the app has mounted successfully so a *future*
+  // deployment can trigger one fresh reload again.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      try {
+        window.sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+      } catch {
+        /* ignore */
+      }
+    }, 5000);
+    return () => window.clearTimeout(t);
+  }, []);
+
   return (
     <ErrorBoundary>
       <AppProvider>

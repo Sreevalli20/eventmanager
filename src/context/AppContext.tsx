@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityItem,
@@ -34,8 +35,6 @@ interface AppState {
 }
 
 const AppContext = React.createContext<AppState | null>(null);
-
-import * as React from 'react';
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);

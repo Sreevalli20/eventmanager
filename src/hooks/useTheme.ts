@@ -7,9 +7,11 @@ export function useTheme() {
     const saved = window.localStorage.getItem('eventflow-theme');
     return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
   });
-  const [resolved, setResolved] = useState<'light' | 'dark'>(() =>
-    window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
-  );
+  const [resolved, setResolved] = useState<'light' | 'dark'>(() => {
+    const saved = window.localStorage.getItem('eventflow-theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');

@@ -25,10 +25,11 @@ import { Select } from '@/components/ui/input';
 import { Dialog } from '@/components/ui/dialog';
 import { EventThumb } from '@/features/events/EventForm';
 import { eventToICS } from '@/storage/export';
-import { downloadText, formatTime, pct } from '@/lib/utils';
+import { downloadText, formatTime, getWeekStartPref, pct } from '@/lib/utils';
 import { activeRegCount } from '@/lib/analytics';
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_SUN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_MON = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function CalendarPage() {
   const { events, registrations, pushToast } = useApp();
@@ -36,11 +37,13 @@ export function CalendarPage() {
   const [catFilter, setCatFilter] = React.useState<'all' | EventCategory>('all');
   const [selectedDay, setSelectedDay] = React.useState<Date | null>(null);
   const [selectedEvent, setSelectedEvent] = React.useState<EventItem | null>(null);
+  const weekStartsOn = getWeekStartPref();
+  const weekdays = weekStartsOn === 1 ? WEEKDAYS_MON : WEEKDAYS_SUN;
 
   const monthStart = startOfMonth(cursor);
   const days = eachDayOfInterval({
-    start: startOfWeek(monthStart, { weekStartsOn: 0 }),
-    end: endOfWeek(endOfMonth(monthStart), { weekStartsOn: 0 }),
+    start: startOfWeek(monthStart, { weekStartsOn }),
+    end: endOfWeek(endOfMonth(monthStart), { weekStartsOn }),
   });
 
   const filtered = events.filter((e) => catFilter === 'all' || e.category === catFilter);
@@ -107,7 +110,7 @@ export function CalendarPage() {
           </div>
 
           <div className="grid grid-cols-7 gap-1.5">
-            {WEEKDAYS.map((d) => (
+            {weekdays.map((d) => (
               <div key={d} className="py-1 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">{d}</div>
             ))}
             {days.map((day) => {

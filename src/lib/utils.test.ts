@@ -1,8 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import {
   clamp,
   csvEscape,
   daysUntil,
+  formatDate,
+  formatDateTime,
+  getDateFormatPref,
+  getWeekStartPref,
   hashString,
   parseCSVLine,
   pct,
@@ -79,5 +83,39 @@ describe('hashString', () => {
   it('is deterministic', () => {
     expect(hashString('abc')).toBe(hashString('abc'));
     expect(hashString('abc')).not.toBe(hashString('abd'));
+  });
+});
+
+describe('preference readers', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('defaults to medium date format and Sunday week start', () => {
+    expect(getDateFormatPref()).toBe('medium');
+    expect(getWeekStartPref()).toBe(0);
+  });
+
+  it('reads JSON-encoded preferences written by useLocalStorage', () => {
+    localStorage.setItem('eventflow-date-format', JSON.stringify('short'));
+    localStorage.setItem('eventflow-week-start', JSON.stringify('mon'));
+    expect(getDateFormatPref()).toBe('short');
+    expect(getWeekStartPref()).toBe(1);
+  });
+
+  it('falls back on invalid values', () => {
+    localStorage.setItem('eventflow-date-format', JSON.stringify('banana'));
+    localStorage.setItem('eventflow-week-start', '"tuesday"');
+    expect(getDateFormatPref()).toBe('medium');
+    expect(getWeekStartPref()).toBe(0);
+  });
+
+  it('formatDate honors the stored preference', () => {
+    const iso = '2026-12-09T10:00';
+    const medium = formatDate(iso);
+    const dtMedium = formatDateTime(iso);
+    localStorage.setItem('eventflow-date-format', JSON.stringify('short'));
+    expect(formatDate(iso)).not.toBe(medium);
+    expect(formatDateTime(iso)).not.toBe(dtMedium);
   });
 });

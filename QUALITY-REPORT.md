@@ -2,7 +2,7 @@
 
 **Project:** EventFlow — Smart Event Management Platform
 **Repository:** https://github.com/Sreevalli20/eventmanager
-**Stack:** React 19 · TypeScript (strict) · Vite 8 · Tailwind CSS · IndexedDB · Vitest · React Testing Library · Playwright
+**Stack:** React 18 · TypeScript (strict) · Vite 8 · Tailwind CSS · IndexedDB · Vitest · React Testing Library · Playwright
 **Evaluation date:** measured on the production build (`vite build` + `vite preview`) on Windows 11, Node 24.
 
 > All scores below are backed by commands that can be re-run (`npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npx playwright test`, `npm audit`, Lighthouse). Parameters that could not be objectively measured are marked **Not Evaluated** rather than assigned an arbitrary score.
@@ -15,8 +15,8 @@
 |---|---|---|
 | TypeScript | `npm run typecheck` (`tsc -b --noEmit`, strict) | ✅ 0 errors |
 | ESLint | `npm run lint` (flat config, typescript-eslint + react-hooks + react-refresh) | ✅ 0 errors, 6 warnings (fast-refresh export hints, 1 RHF `watch` compiler notice — informational only) |
-| Unit/component tests | `npm run test` (Vitest + RTL + fake-indexeddb) | ✅ 58/58 passed across 10 files |
-| E2E tests | `npx playwright test` | ✅ 12/12 passed (6 desktop + 6 mobile Chromium projects) |
+| Unit/component tests | `npm run test` (Vitest + RTL + fake-indexeddb) | ✅ 62/62 passed across 10 files |
+| E2E tests | `npx playwright test` | ✅ 20/20 passed (10 desktop + 10 mobile Chromium projects) |
 | Production build | `npm run build` | ✅ success, route-based code splitting verified |
 | Dependency audit | `npm audit` | ✅ 0 vulnerabilities |
 
@@ -170,7 +170,21 @@ No single parameter is a critical failure; the lowest scores (test coverage dept
 8. ~~Smart App Control note~~ Resolved: `vite` pinned to `8.4.1` (rolldown `1.3.4`) because Windows Smart App Control blocked the rolldown `1.4.0` native binary locally — environment-specific, not a project defect; Vercel builds are unaffected.
 9. ~~Placeholder SEO domain~~ Resolved: `robots.txt`/`sitemap.xml` now reference the live production URL. If a custom domain is added later, update them again.
 
-## 9. Remaining improvements (prioritized)
+## 9. Independent audit addendum (2026-12-09)
+
+A subsequent independent audit re-verified the baseline and found/fixed the following real defects:
+
+| Defect | Root cause | Fix |
+|---|---|---|
+| Settings "Date format" and "Calendar week starts on" had no effect | Preferences were written to `localStorage` but never read | `formatDate`/`formatDateTime` now honor `eventflow-date-format`; `CalendarPage` honors `eventflow-week-start` (weekday headers rotate too). Covered by new unit + e2e tests. |
+| Mobile pages with wide tables zoomed out ~15–35%; dialog footers could render below the viewport | Flex item `min-width: auto` let table min-content expand the layout viewport | `min-w-0` on the app main column; `min-h-0` on dialog scroll area; responsive `CardHeader` rows on Event detail/Dashboard |
+| Lazy chunk fetch failure after a redeploy dead-ended in a generic error | No handling for Vite `vite:preloadError` / stale hashed assets | One-time auto-reload guard (sessionStorage) + chunk-specific error copy in `ErrorBoundary` |
+| Theme flash on load for light-theme users | `index.html` hardcoded `class="dark"` | Inline pre-paint script applies saved/system theme; `useTheme` initial state now respects the saved preference |
+| Doc drift | README/QUALITY-REPORT cited wrong test counts and stack versions | Corrected to measured values |
+
+E2E suite grew from 12 → 20 tests (registration lifecycle, attendance persistence, CSV import validation, settings application — each on desktop + mobile).
+
+## 10. Remaining improvements (prioritized)
 
 1. Raise page-level unit/integration coverage toward 80%+ (page interaction tests).
 2. Add undo-toasts for event/registration deletion.

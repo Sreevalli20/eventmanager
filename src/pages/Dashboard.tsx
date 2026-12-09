@@ -173,7 +173,7 @@ export function DashboardPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader className="flex-row items-center justify-between">
+          <CardHeader className="flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle>Upcoming events</CardTitle>
             <Button variant="ghost" size="sm" asChild>
               <Link to="/app/events">View all <ArrowRight className="h-4 w-4" /></Link>
@@ -262,7 +262,7 @@ export function DashboardPage() {
       </div>
 
       <Card>
-        <CardHeader className="flex-row items-center justify-between">
+        <CardHeader className="flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle>Event performance</CardTitle>
           <Button variant="ghost" size="sm" asChild>
             <Link to="/app/analytics">Full analytics <ArrowRight className="h-4 w-4" /></Link>

@@ -2,7 +2,7 @@
 
 A premium, local-first, multi-page event management SaaS application built with React, TypeScript, Vite and Tailwind CSS.
 
-![Stack](https://img.shields.io/badge/React-18-61DAFB?logo=react) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript) ![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite) ![Tailwind](https://img.shields.io/badge/Tailwind-CSS-06B6D4?logo=tailwindcss)
+![Stack](https://img.shields.io/badge/React-18-61DAFB?logo=react) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript) ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite) ![Tailwind](https://img.shields.io/badge/Tailwind-CSS-06B6D4?logo=tailwindcss)
 
 ## Features
 
@@ -40,7 +40,7 @@ Data flow: pages → `AppContext` (in-memory state) → `storage/repo` (IndexedD
 
 ## Tech stack
 
-React 18 · TypeScript (strict) · Vite 5 · Tailwind CSS 3 · React Router 6 · Recharts · Framer Motion · Lucide · React Hook Form + Zod · `idb` (IndexedDB) · Vitest + Testing Library · Playwright
+React 18 · TypeScript (strict) · Vite 8 · Tailwind CSS 3 · React Router 7 · Recharts · Framer Motion · Lucide · React Hook Form + Zod · `idb` (IndexedDB) · Vitest + Testing Library · Playwright
 
 ## Getting started
 
@@ -66,8 +66,8 @@ The app loads a realistic **demo dataset** on first run (clearly marked as demo 
 
 ## Testing
 
-- **48 automated tests** across 9 files: date/CSV/analytics/registration/validation unit tests, IndexedDB repository tests (fake-indexeddb), and RTL component/integration tests including a full create-event flow.
-- **Playwright e2e** (`e2e/app.spec.ts`): landing → app navigation, dashboard stats, all-route navigation, ⌘K search, event creation with reload persistence, mobile viewport project.
+- **62 automated tests** across 10 files: date/CSV/analytics/registration/validation/utils unit tests, IndexedDB repository tests (fake-indexeddb), and RTL component/integration tests including a full create-event flow.
+- **Playwright e2e** (`e2e/app.spec.ts`): landing → app navigation, dashboard stats, all-route navigation, ⌘K search, event creation with reload persistence, registration create/cancel, attendance persistence, CSV import validation, settings-preference application — desktop + mobile viewport projects.
 
 ## Deployment (Vercel CLI)
 

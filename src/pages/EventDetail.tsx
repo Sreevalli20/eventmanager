@@ -206,7 +206,7 @@ export function EventDetailPage() {
 
       {/* Participants */}
       <Card>
-        <CardHeader className="flex-row items-center justify-between">
+        <CardHeader className="flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle>Participants ({regs.length})</CardTitle>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={exportRegs} disabled={regs.length === 0}><Download className="h-4 w-4" /> Export CSV</Button>

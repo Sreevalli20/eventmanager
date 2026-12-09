@@ -70,4 +70,110 @@ test.describe('app shell', () => {
     await page.getByPlaceholder(/search by title/i).fill(title);
     await expect(page.getByText(title)).toBeVisible({ timeout: 10000 });
   });
+
+  test('registration can be created and cancelled', async ({ page }) => {
+    // Open a known published, future demo event that accepts registrations
+    await page.goto('/app/events');
+    await page.getByPlaceholder(/search by title/i).fill('React Summit');
+    const eventLink = page.getByRole('link', { name: 'React Summit 2026' }).first();
+    await expect(eventLink).toBeVisible({ timeout: 15000 });
+    await eventLink.click();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15000 });
+
+    const name = `E2E Person ${Date.now()}`;
+    const email = `e2e-${Date.now()}@example.com`;
+
+    await page.getByRole('button', { name: 'Register', exact: true }).first().click();
+    await page.getByRole('button', { name: 'New participant' }).click();
+    await page.getByLabel('Full name').fill(name);
+    await page.getByLabel('Email').fill(email);
+    await page.locator('button[form="register-form"]').click();
+
+    // Participant appears in the roster
+    await expect(page.getByText(name).first()).toBeVisible({ timeout: 10000 });
+
+    // Cancel the registration from the Registrations page
+    await page.goto('/app/registrations');
+    await page.getByRole('tab', { name: /All registrations/ }).click();
+    await page.getByPlaceholder(/search name, email, event/i).fill(email);
+    const row = page.locator('tr', { hasText: email }).first();
+    await expect(row).toBeVisible({ timeout: 10000 });
+    const cancelBtn = row.getByRole('button', { name: 'Cancel' });
+    // The actions column sits inside a horizontally scrolling table on small
+    // screens; activate via keyboard (same code path as a click).
+    await cancelBtn.press('Enter');
+    await page.getByRole('button', { name: 'Cancel registration', exact: true }).last().click();
+    await expect(row.getByText('cancelled')).toBeVisible({ timeout: 10000 });
+  });
+
+  test('attendance marking persists after reload', async ({ page }) => {
+    await page.goto('/app/attendance');
+    await page.waitForTimeout(1500);
+    // Prefer an unmarked row so the test proves a real state transition
+    const unmarkedRow = page.locator('tr', { hasText: 'unmarked' }).first();
+    const markBtn = (await unmarkedRow.count())
+      ? unmarkedRow.getByRole('button', { name: /Mark .+ present/ }).first()
+      : page.getByRole('button', { name: /Mark .+ present/ }).first();
+    test.skip((await markBtn.count()) === 0, 'no registrants to mark');
+    const label = (await markBtn.getAttribute('aria-label')) ?? '';
+    const personName = label.replace(/^Mark /, '').replace(/ present$/, '');
+    await markBtn.click();
+    await page.waitForTimeout(800);
+
+    await page.reload();
+    await page.waitForTimeout(1500);
+    const row = page.locator('tr', { hasText: personName }).first();
+    await expect(row.getByText('present', { exact: true })).toBeVisible({ timeout: 10000 });
+  });
+
+  test('CSV import reports invalid rows', async ({ page }) => {
+    await page.goto('/app/registrations');
+    await page.getByRole('button', { name: 'Import CSV' }).click();
+    await expect(page.getByRole('dialog', { name: /Import participants/ })).toBeVisible({ timeout: 10000 });
+
+    const stamp = Date.now();
+    const dupEmail = `csv-dup-${stamp}@example.com`;
+    const csv = [
+      'name,email,organization',
+      `CSV Valid A ${stamp},csv-a-${stamp}@example.com,Acme`,
+      ',missing-name@example.com,Skipped',
+      'Bad Email,not-an-email,Skipped',
+      `CSV Valid B ${stamp},csv-b-${stamp}@example.com,`,
+      `CSV Dup ${stamp},${dupEmail},`,
+      `CSV Dup Again ${stamp},${dupEmail.toUpperCase()},`,
+    ].join('\n');
+
+    await page.locator('#csv-file').setInputFiles({
+      name: 'participants.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(csv),
+    });
+    await page.getByRole('button', { name: 'Import', exact: true }).click();
+
+    await expect(page.getByText(/\d+ participants imported/)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(/Skipped rows:/)).toBeVisible();
+    await expect(page.getByText(/Row 3:/)).toBeVisible();
+    await expect(page.getByText(/Row 4:/)).toBeVisible();
+    await expect(page.getByText(/Row 7:/)).toBeVisible();
+  });
+
+  test('settings preferences actually apply', async ({ page }) => {
+    await page.goto('/app/settings');
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible({ timeout: 15000 });
+
+    // Week start -> Monday should reorder the calendar weekday header
+    await page.locator('#week-start').selectOption('mon');
+    await page.goto('/app/calendar');
+    await expect(page.locator('.grid.grid-cols-7').first().getByText('Mon', { exact: true }).first()).toBeVisible({ timeout: 15000 });
+    const firstHeader = await page.locator('.grid.grid-cols-7 > div').first().innerText();
+    expect(firstHeader.trim().toUpperCase()).toBe('MON');
+
+    // Date format -> short should change rendered dates
+    await page.goto('/app/settings');
+    await page.locator('#date-format').selectOption('short');
+    await page.goto('/app/events');
+    await page.waitForTimeout(1200);
+    const body = await page.locator('body').innerText();
+    expect(body).toMatch(/\d{1,2}\/\d{1,2}\/\d{2,4}/);
+  });
 });

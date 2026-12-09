@@ -48,13 +48,11 @@ export function eventToICS(event: {
   endDateTime: string;
   venue: string;
 }): string {
-  const fmt = (iso: string) => iso.replace(/[-:]/g, '').replace('T', 'T').slice(0, 15) + 'Z';
-  // Local naive ISO -> treat as UTC for portability
+  // Local-naive ISO -> treat as UTC for portability
   const toICS = (s: string) => {
     const d = new Date(s);
     return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
   };
-  void fmt;
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',

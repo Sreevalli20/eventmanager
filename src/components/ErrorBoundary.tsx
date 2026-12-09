@@ -22,11 +22,14 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
+      const isChunkError = /dynamically imported module|loading chunk|chunkloaderror/i.test(this.state.message);
       return (
         <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-8 text-center">
-          <h1 className="font-display text-2xl font-bold">Something went wrong</h1>
+          <h1 className="font-display text-2xl font-bold">{isChunkError ? 'A new version is available' : 'Something went wrong'}</h1>
           <p className="max-w-md text-sm text-muted-foreground">
-            {this.state.message || 'An unexpected error occurred.'} Your data is safe — try reloading.
+            {isChunkError
+              ? 'The app was updated while this page was open. Reload to get the latest version — your data is safe.'
+              : `${this.state.message || 'An unexpected error occurred.'} Your data is safe — try reloading.`}
           </p>
           <Button onClick={() => window.location.reload()}>Reload app</Button>
         </div>

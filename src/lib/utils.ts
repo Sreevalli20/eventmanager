@@ -18,16 +18,43 @@ export function nowISO(): string {
   return new Date().toISOString();
 }
 
+export type DateFormatPref = 'short' | 'medium' | 'long';
+
+const DATE_FORMAT_KEY = 'eventflow-date-format';
+const WEEK_START_KEY = 'eventflow-week-start';
+
+/** Reads a JSON-encoded preference written by `useLocalStorage` (falls back to raw value). */
+function readPref<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (raw === null) return fallback;
+    const parsed: unknown = JSON.parse(raw);
+    const value = typeof parsed === 'string' ? parsed : raw;
+    return (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function getDateFormatPref(): DateFormatPref {
+  return readPref(DATE_FORMAT_KEY, ['short', 'medium', 'long'] as const, 'medium');
+}
+
+export function getWeekStartPref(): 0 | 1 {
+  return readPref(WEEK_START_KEY, ['sun', 'mon'] as const, 'sun') === 'mon' ? 1 : 0;
+}
+
 export function formatDateTime(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleString(undefined, {
-    dateStyle: 'medium',
+    dateStyle: getDateFormatPref(),
     timeStyle: 'short',
   });
 }
 
 export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' });
+  return new Date(iso).toLocaleDateString(undefined, { dateStyle: getDateFormatPref() });
 }
 
 export function formatTime(iso: string): string {
