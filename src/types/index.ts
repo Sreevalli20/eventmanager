@@ -62,6 +62,7 @@ export type ActivityType =
   | 'event-created'
   | 'event-updated'
   | 'event-deleted'
+  | 'event-restored'
   | 'event-duplicated'
   | 'registration-added'
   | 'registration-cancelled'

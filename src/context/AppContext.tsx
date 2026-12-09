@@ -17,6 +17,8 @@ export interface Toast {
   title: string;
   description?: string;
   variant?: 'default' | 'success' | 'destructive';
+  action?: { label: string; onClick: () => void };
+  durationMs?: number;
 }
 
 interface AppState {
@@ -89,7 +91,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => [...prev, { ...t, id }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((x) => x.id !== id));
-    }, 4500);
+    }, t.durationMs ?? 4500);
   }, []);
 
   const dismissToast = useCallback((id: string) => {

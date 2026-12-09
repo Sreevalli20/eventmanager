@@ -1,16 +1,36 @@
 # EventFlow — Smart Event Management Platform
 
-A premium, local-first, multi-page event management SaaS application built with React, TypeScript, Vite and Tailwind CSS.
+**Live app:** https://eventmanager-blond.vercel.app · **Repo:** https://github.com/Sreevalli20/eventmanager
+
+A premium, local-first, multi-page event management SaaS application built with React, TypeScript, Vite and Tailwind CSS. It centralizes event creation, scheduling, participant registration, attendance tracking, reporting and calendar export in one interface — replacing disconnected spreadsheets and manual records for event organizers, student groups and small organizations.
 
 ![Stack](https://img.shields.io/badge/React-18-61DAFB?logo=react) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript) ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite) ![Tailwind](https://img.shields.io/badge/Tailwind-CSS-06B6D4?logo=tailwindcss)
+
+## Screenshots
+
+| Landing | Dashboard | Events |
+|---|---|---|
+| ![Landing](docs/screenshots/01-landing.png) | ![Dashboard](docs/screenshots/02-dashboard.png) | ![Events](docs/screenshots/03-events.png) |
+
+| Event detail | Registrations | Calendar |
+|---|---|---|
+| ![Event detail](docs/screenshots/04-event-detail.png) | ![Registrations](docs/screenshots/05-registrations.png) | ![Calendar](docs/screenshots/06-calendar.png) |
+
+| Attendance | Analytics | Settings (dark theme) |
+|---|---|---|
+| ![Attendance](docs/screenshots/07-attendance.png) | ![Analytics](docs/screenshots/08-analytics.png) | ![Dark](docs/screenshots/09-dashboard-dark.png) |
+
+| Mobile dashboard | Mobile events |
+|---|---|
+| ![Mobile dashboard](docs/screenshots/11-mobile-dashboard.png) | ![Mobile events](docs/screenshots/12-mobile-events.png) |
 
 ## Features
 
 - **Landing page** — polished marketing site with features, workflow, comparison and FAQ
 - **Dashboard** — live stats, registration trends, category distribution, deadline reminders, recent activity
-- **Events** — full CRUD, categories, capacity tracking, status workflow (draft → published → completed/cancelled), search, filters, sorting, pagination, duplication, CSV export
+- **Events** — full CRUD, categories, capacity tracking, status workflow (draft → published → completed/cancelled), search, filters, sorting, pagination, duplication, CSV export, delete with **undo**
 - **Event details** — stats, participant roster, registration, .ics calendar export, print-friendly report
-- **Registrations** — participant directory, registration cancellation, duplicate/capacity/deadline enforcement, CSV import with row-level error reporting, CSV export
+- **Registrations** — participant directory, registration cancellation with **undo**, duplicate/capacity/deadline enforcement, CSV import with row-level error reporting, CSV export
 - **Calendar** — month view, category filters, day/event detail dialogs, .ics export
 - **Attendance** — per-participant and bulk marking, accurate attendance-rate calculations, CSV export
 - **Analytics** — date-range trends, status/category distributions, capacity utilization, event performance table
@@ -66,7 +86,7 @@ The app loads a realistic **demo dataset** on first run (clearly marked as demo 
 
 ## Testing
 
-- **62 automated tests** across 10 files: date/CSV/analytics/registration/validation/utils unit tests, IndexedDB repository tests (fake-indexeddb), and RTL component/integration tests including a full create-event flow.
+- **64 automated tests** across 11 files: date/CSV/analytics/registration/validation/utils unit tests, IndexedDB repository tests (fake-indexeddb), and RTL component/integration tests including full create-event and destructive-action undo flows.
 - **Playwright e2e** (`e2e/app.spec.ts`): landing → app navigation, dashboard stats, all-route navigation, ⌘K search, event creation with reload persistence, registration create/cancel, attendance persistence, CSV import validation, settings-preference application — desktop + mobile viewport projects.
 
 ## Deployment (Vercel CLI)
@@ -88,6 +108,23 @@ vercel --prod     # production deployment
 `vercel.json` provides the SPA rewrite (`/* → /index.html`). No environment variables are required — the app is fully client-side.
 
 > **Note:** `public/robots.txt` and `public/sitemap.xml` reference the production URL `https://eventmanager-blond.vercel.app`. Update them if you deploy to a custom domain.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [PROBLEM-STATEMENT.md](PROBLEM-STATEMENT.md) | Problem context, target users, proposed solution |
+| [PROJECT-SCOPE.md](PROJECT-SCOPE.md) | What is in/out of scope |
+| [REQUIREMENTS.md](REQUIREMENTS.md) | Functional + non-functional requirements with evidence |
+| [FEATURE-TRACEABILITY.md](FEATURE-TRACEABILITY.md) | Problem → feature → source → test matrix |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Layers, storage schema, design decisions |
+| [TESTING.md](TESTING.md) | Test commands, inventory, coverage honesty |
+| [QUALITY-REPORT.md](QUALITY-REPORT.md) | Measured scores with evidence |
+| [FINAL-INDEPENDENT-EVALUATION.md](FINAL-INDEPENDENT-EVALUATION.md) | Independent audit findings and scorecard |
+| [LIMITATIONS.md](LIMITATIONS.md) | Honest architectural and product limitations |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Vercel CLI deploy, verification, rollback |
+| [USER-GUIDE.md](USER-GUIDE.md) | End-user guide for every feature |
+| [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md) | Step-by-step feature demonstration for evaluators |
 
 ## Data & privacy
 

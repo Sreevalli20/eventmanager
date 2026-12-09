@@ -54,6 +54,17 @@ export function ToastViewport() {
                   <p className="mt-0.5 text-xs text-muted-foreground">{t.description}</p>
                 )}
               </div>
+              {t.action && (
+                <button
+                  onClick={() => {
+                    t.action?.onClick();
+                    dismissToast(t.id);
+                  }}
+                  className="shrink-0 self-center rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                >
+                  {t.action.label}
+                </button>
+              )}
               <button
                 onClick={() => dismissToast(t.id)}
                 className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"

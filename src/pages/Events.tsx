@@ -101,17 +101,42 @@ export function EventsPage() {
 
   const handleDelete = async () => {
     if (!deleting) return;
+    const target = deleting;
     setBusy(true);
     try {
-      await repo.deleteEvent(deleting.id);
-      // Clean up dependent records
-      const regs = await repo.listRegistrations(deleting.id);
+      // Snapshot dependents before deletion so the action can be undone.
+      const [regs, atts] = await Promise.all([
+        repo.listRegistrations(target.id),
+        repo.listAttendance(target.id),
+      ]);
+      await repo.deleteEvent(target.id);
       for (const r of regs) await repo.deleteRegistration(r.id);
-      const atts = await repo.listAttendance(deleting.id);
       for (const a of atts) await repo.deleteAttendance(a.id);
-      await logActivity('event-deleted', `Event "${deleting.title}" was deleted`, deleting.id, deleting.title);
+      await logActivity('event-deleted', `Event "${target.title}" was deleted`, target.id, target.title);
       await refresh();
-      pushToast({ title: 'Event deleted', description: `"${deleting.title}" and its registrations were removed.`, variant: 'destructive' });
+      pushToast({
+        title: 'Event deleted',
+        description: `"${target.title}" and its registrations were removed.`,
+        variant: 'destructive',
+        durationMs: 8000,
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            void (async () => {
+              try {
+                await repo.putEvent(target);
+                for (const r of regs) await repo.putRegistration(r);
+                for (const a of atts) await repo.putAttendance(a);
+                await logActivity('event-restored', `Event "${target.title}" was restored via undo`, target.id, target.title);
+                await refresh();
+                pushToast({ title: 'Event restored', description: `"${target.title}" and its records were restored.`, variant: 'success' });
+              } catch {
+                pushToast({ title: 'Undo failed', description: 'The event could not be restored.', variant: 'destructive' });
+              }
+            })();
+          },
+        },
+      });
     } finally {
       setBusy(false);
       setDeleting(null);

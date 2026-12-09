@@ -27,7 +27,7 @@ import type { ParticipantFormValues } from '@/lib/validation';
 import * as repo from '@/storage/repo';
 import { participantsToCSV, registrationsToCSV, downloadCSV } from '@/storage/export';
 import { uid, nowISO, formatDateTime, parseCSVLine } from '@/lib/utils';
-import { participantStats } from '@/lib/analytics';
+import { activeRegCount, participantStats } from '@/lib/analytics';
 
 const REG_STATUS_VARIANT: Record<RegistrationStatus, 'default' | 'success' | 'warning' | 'secondary' | 'destructive' | 'outline'> = {
   registered: 'success',
@@ -96,10 +96,11 @@ export function RegistrationsPage() {
 
   const handleCancel = async () => {
     if (!cancelling) return;
+    const original = cancelling.registration;
     setBusy(true);
     try {
       await repo.putRegistration({
-        ...cancelling.registration,
+        ...original,
         status: 'cancelled',
         cancelledAt: nowISO(),
       });
@@ -110,7 +111,46 @@ export function RegistrationsPage() {
         cancelling.eventTitle,
       );
       await refresh();
-      pushToast({ title: 'Registration cancelled', variant: 'default' });
+      pushToast({
+        title: 'Registration cancelled',
+        variant: 'default',
+        durationMs: 8000,
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            void (async () => {
+              try {
+                const event = events.find((e) => e.id === original.eventId);
+                const isActive = original.status === 'registered' || original.status === 'attended' || original.status === 'no-show';
+                if (event && isActive) {
+                  const others = registrations.filter(
+                    (r) => r.eventId === original.eventId && r.id !== original.id && r.status !== 'cancelled',
+                  );
+                  if (activeRegCount(others) >= event.capacity) {
+                    pushToast({
+                      title: 'Cannot undo',
+                      description: `"${cancelling.eventTitle}" is now at full capacity.`,
+                      variant: 'destructive',
+                    });
+                    return;
+                  }
+                }
+                await repo.putRegistration(original);
+                await logActivity(
+                  'registration-added',
+                  `${cancelling.participant?.name ?? 'Participant'} registration for "${cancelling.eventTitle}" was restored`,
+                  original.eventId,
+                  cancelling.eventTitle,
+                );
+                await refresh();
+                pushToast({ title: 'Registration restored', variant: 'success' });
+              } catch {
+                pushToast({ title: 'Undo failed', description: 'The registration could not be restored.', variant: 'destructive' });
+              }
+            })();
+          },
+        },
+      });
     } finally {
       setBusy(false);
       setCancelling(null);

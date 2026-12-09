@@ -109,13 +109,37 @@ export function EventDetailPage() {
 
   const handleDelete = async () => {
     setBusy(true);
+    const deletedRegs = [...regs];
+    const deletedAtts = [...attRecords];
     try {
       for (const r of regs) await repo.deleteRegistration(r.id);
       for (const a of attRecords) await repo.deleteAttendance(a.id);
       await repo.deleteEvent(event.id);
       await logActivity('event-deleted', `Event "${event.title}" was deleted`, event.id, event.title);
       await refresh();
-      pushToast({ title: 'Event deleted', variant: 'destructive' });
+      pushToast({
+        title: 'Event deleted',
+        variant: 'destructive',
+        durationMs: 8000,
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            void (async () => {
+              try {
+                await repo.putEvent(event);
+                for (const r of deletedRegs) await repo.putRegistration(r);
+                for (const a of deletedAtts) await repo.putAttendance(a);
+                await logActivity('event-restored', `Event "${event.title}" was restored via undo`, event.id, event.title);
+                await refresh();
+                pushToast({ title: 'Event restored', description: `"${event.title}" and its records were restored.`, variant: 'success' });
+                navigate(`/app/events/${event.id}`);
+              } catch {
+                pushToast({ title: 'Undo failed', description: 'The event could not be restored.', variant: 'destructive' });
+              }
+            })();
+          },
+        },
+      });
       navigate('/app/events');
     } finally {
       setBusy(false);
