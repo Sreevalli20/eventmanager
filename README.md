@@ -71,6 +71,8 @@ The app loads a realistic **demo dataset** on first run (clearly marked as demo 
 
 ## Deployment (Vercel CLI)
 
+**Live production URL:** https://eventmanager-blond.vercel.app
+
 ```bash
 npm install
 npm run lint
@@ -85,7 +87,7 @@ vercel --prod     # production deployment
 
 `vercel.json` provides the SPA rewrite (`/* → /index.html`). No environment variables are required — the app is fully client-side.
 
-> **Note:** `public/robots.txt` and `public/sitemap.xml` reference `https://eventflow.app`. Update them to your real domain after deployment.
+> **Note:** `public/robots.txt` and `public/sitemap.xml` reference the production URL `https://eventmanager-blond.vercel.app`. Update them if you deploy to a custom domain.
 
 ## Data & privacy
 

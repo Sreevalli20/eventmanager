@@ -2,4 +2,4 @@ User-agent: *
 Allow: /$
 Disallow: /app
 
-Sitemap: https://eventflow.app/sitemap.xml
+Sitemap: https://eventmanager-blond.vercel.app/sitemap.xml

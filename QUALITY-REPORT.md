@@ -48,7 +48,7 @@ Route-based lazy loading is implemented for every page except the landing page (
 
 ## 2. Lighthouse results (real measurements)
 
-Run against `vite preview` of the production build, mobile throttling preset, Chromium (Playwright build), landing page `/`:
+Run against both `vite preview` of the production build **and the live Vercel deployment** (https://eventmanager-blond.vercel.app), mobile throttling preset, Chromium (Playwright build), landing page `/`. Local and production scores were identical:
 
 | Category | Score | Target | Status |
 |---|---|---|---|
@@ -167,7 +167,8 @@ No single parameter is a critical failure; the lowest scores (test coverage dept
 5. **Lighthouse run on landing page only**; app pages not individually scored.
 6. **No physical-device testing** — viewport emulation only.
 7. **Canonical/OG URLs** use placeholder domain until production domain is known.
-8. Smart App Control note (environment-specific): rolldown native binding required pinning `vite@8.4.1`/`rolldown@1.3.4` because Windows SAC blocked the newest 1.4.0 binary — a local machine policy issue, not a project defect; documented for reproducibility.
+8. ~~Smart App Control note~~ Resolved: `vite` pinned to `8.4.1` (rolldown `1.3.4`) because Windows Smart App Control blocked the rolldown `1.4.0` native binary locally — environment-specific, not a project defect; Vercel builds are unaffected.
+9. ~~Placeholder SEO domain~~ Resolved: `robots.txt`/`sitemap.xml` now reference the live production URL. If a custom domain is added later, update them again.
 
 ## 9. Remaining improvements (prioritized)
 
